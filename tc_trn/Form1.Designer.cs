@@ -45,8 +45,12 @@
             this.bt_tele_upd = new System.Windows.Forms.Button();
             this.tb_tele_name = new System.Windows.Forms.TextBox();
             this.button1 = new System.Windows.Forms.Button();
+            this.nm_tele_interval = new System.Windows.Forms.NumericUpDown();
+            this.label1 = new System.Windows.Forms.Label();
+            this.tmr_tele = new System.Windows.Forms.Timer(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.nm_interv)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nm_flyspeed)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nm_tele_interval)).BeginInit();
             this.SuspendLayout();
             // 
             // lb_hotkeys
@@ -64,7 +68,7 @@
             this.bt_start.Location = new System.Drawing.Point(12, 403);
             this.bt_start.Name = "bt_start";
             this.bt_start.Size = new System.Drawing.Size(128, 32);
-            this.bt_start.TabIndex = 7;
+            this.bt_start.TabIndex = 8;
             this.bt_start.Text = "Start Game";
             this.bt_start.UseVisualStyleBackColor = true;
             this.bt_start.Click += new System.EventHandler(this.bt_start_Click);
@@ -74,7 +78,7 @@
             this.bt_about.Location = new System.Drawing.Point(490, 403);
             this.bt_about.Name = "bt_about";
             this.bt_about.Size = new System.Drawing.Size(128, 32);
-            this.bt_about.TabIndex = 9;
+            this.bt_about.TabIndex = 10;
             this.bt_about.Text = "About";
             this.bt_about.UseVisualStyleBackColor = true;
             this.bt_about.Click += new System.EventHandler(this.bt_about_Click);
@@ -220,16 +224,54 @@
             this.button1.Location = new System.Drawing.Point(356, 403);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(128, 32);
-            this.button1.TabIndex = 8;
+            this.button1.TabIndex = 9;
             this.button1.Text = "Save";
             this.button1.UseVisualStyleBackColor = true;
             this.button1.Click += new System.EventHandler(this.bt_save_Click);
+            // 
+            // nm_tele_interval
+            // 
+            this.nm_tele_interval.Location = new System.Drawing.Point(544, 355);
+            this.nm_tele_interval.Maximum = new decimal(new int[] {
+            1000,
+            0,
+            0,
+            0});
+            this.nm_tele_interval.Minimum = new decimal(new int[] {
+            150,
+            0,
+            0,
+            0});
+            this.nm_tele_interval.Name = "nm_tele_interval";
+            this.nm_tele_interval.Size = new System.Drawing.Size(74, 26);
+            this.nm_tele_interval.TabIndex = 7;
+            this.nm_tele_interval.Value = new decimal(new int[] {
+            200,
+            0,
+            0,
+            0});
+            this.nm_tele_interval.ValueChanged += new System.EventHandler(this.nm_tele_interval_ValueChanged);
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(400, 357);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(138, 18);
+            this.label1.TabIndex = 10;
+            this.label1.Text = "Move interval";
+            // 
+            // tmr_tele
+            // 
+            this.tmr_tele.Interval = 200;
+            this.tmr_tele.Tick += new System.EventHandler(this.tmr_tele_Tick);
             // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 18F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(630, 447);
+            this.Controls.Add(this.label1);
             this.Controls.Add(this.tb_tele_name);
             this.Controls.Add(this.lb_tele_coords);
             this.Controls.Add(this.bt_tele_del);
@@ -237,6 +279,7 @@
             this.Controls.Add(this.bt_tele_add);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.label3);
+            this.Controls.Add(this.nm_tele_interval);
             this.Controls.Add(this.nm_flyspeed);
             this.Controls.Add(this.nm_interv);
             this.Controls.Add(this.label2);
@@ -255,6 +298,7 @@
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Form1_FormClosed);
             ((System.ComponentModel.ISupportInitialize)(this.nm_interv)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nm_flyspeed)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nm_tele_interval)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -278,6 +322,9 @@
         private System.Windows.Forms.Button bt_tele_upd;
         private System.Windows.Forms.TextBox tb_tele_name;
         private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.NumericUpDown nm_tele_interval;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Timer tmr_tele;
     }
 }
 

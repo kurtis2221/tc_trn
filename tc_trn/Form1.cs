@@ -24,7 +24,6 @@ namespace tc_trn
         const char TRN_DELIM = '|';
 
         const float TELE_LIMIT = 50;
-        const int TELE_INTERV = 150;
 
         static MemoryEdit.Memory mem;
 
@@ -44,6 +43,8 @@ namespace tc_trn
         float fly_speed;
         int tmr_interv;
         SoundPlayer snd;
+
+        Vector3 tele_trg;
 
         static uint ptr_player = 0x006D9578;
         static uint ptr_camera = 0x006D9570;
@@ -124,6 +125,7 @@ namespace tc_trn
             //Set window controls
             tmr_interv = (int)nm_interv.Value;
             fly_speed = (int)nm_flyspeed.Value;
+            tmr_tele.Interval = (int)nm_tele_interval.Value;
             //Start helper thread
             thd = new Thread(HelperThread);
             thd.Start();
@@ -284,44 +286,9 @@ namespace tc_trn
         private void SetPlayerPosEx(Vector3 pos)
         {
             if (block_tele) return;
-            new Action(() =>
-                {
-                    block_tele = true;
-                    uint pos_ptr = addr_player + offs_pos;
-                    uint cam_ptr = addr_camera + offs_cam_pos;
-                    float dist;
-                    do
-                    {
-                        Vector3 curr_pos = GetPlayerPos();
-                        float diff_x = pos.x - curr_pos.x;
-                        float diff_y = pos.y - curr_pos.y;
-                        dist = (float)Math.Sqrt((diff_x) * (diff_x) + (diff_y) * (diff_y));
-                        if (diff_x < -TELE_LIMIT) diff_x = -TELE_LIMIT;
-                        else if (diff_x > TELE_LIMIT) diff_x = TELE_LIMIT;
-                        if (diff_y < -TELE_LIMIT) diff_y = -TELE_LIMIT;
-                        else if (diff_y > TELE_LIMIT) diff_y = TELE_LIMIT;
-                        curr_pos.x += diff_x;
-                        curr_pos.y += diff_y;
-                        mem.WriteBytes(pos_ptr, BitConverter.GetBytes(curr_pos.x), 4);
-                        mem.WriteBytes(pos_ptr + 0x8, BitConverter.GetBytes(curr_pos.y), 4);
-                        //Looks bad when the camera is adjusting
-                        //mem.WriteBytes(cam_ptr, BitConverter.GetBytes(curr_pos.x), 4);
-                        //mem.WriteBytes(cam_ptr + 0x8, BitConverter.GetBytes(curr_pos.y), 4);
-                        ResetAnim();
-                        Thread.Sleep(TELE_INTERV);
-                    }
-                    while (dist > TELE_LIMIT && game_active);
-                    ResetAnim();
-                    mem.WriteBytes(pos_ptr, BitConverter.GetBytes(pos.x), 4);
-                    mem.WriteBytes(pos_ptr + 0x8, BitConverter.GetBytes(pos.y), 4);
-                    mem.WriteBytes(pos_ptr + 0x4, BitConverter.GetBytes(pos.z), 4);
-                    //Camera is too slow with long distance teleports, this has little to no effect
-                    mem.WriteBytes(cam_ptr, BitConverter.GetBytes(pos.x), 4);
-                    mem.WriteBytes(cam_ptr + 0x8, BitConverter.GetBytes(pos.y), 4);
-                    mem.WriteBytes(cam_ptr + 0x4, BitConverter.GetBytes(pos.z), 4);
-                    block_tele = false;
-                }
-            ).BeginInvoke(null, null);
+            block_tele = true;
+            tele_trg = pos;
+            tmr_tele.Enabled = true;
         }
 
         private void SetPlayerZ(float z)
@@ -647,6 +614,64 @@ namespace tc_trn
         private void tb_tele_name_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (e.KeyChar == TRN_DELIM) e.Handled = true;
+        }
+
+        private void nm_tele_interval_ValueChanged(object sender, EventArgs e)
+        {
+            tmr_tele.Interval = (int)nm_tele_interval.Value;
+        }
+
+        private void tmr_tele_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                uint pos_ptr = addr_player + offs_pos;
+                uint cam_ptr = addr_camera + offs_cam_pos;
+                float dist;
+
+                Vector3 curr_pos = GetPlayerPos();
+                float diff_x = tele_trg.x - curr_pos.x;
+                float diff_y = tele_trg.y - curr_pos.y;
+                dist = (float)Math.Sqrt((diff_x) * (diff_x) + (diff_y) * (diff_y));
+                if (diff_x < -TELE_LIMIT) diff_x = -TELE_LIMIT;
+                else if (diff_x > TELE_LIMIT) diff_x = TELE_LIMIT;
+                if (diff_y < -TELE_LIMIT) diff_y = -TELE_LIMIT;
+                else if (diff_y > TELE_LIMIT) diff_y = TELE_LIMIT;
+                curr_pos.x += diff_x;
+                curr_pos.y += diff_y;
+                mem.WriteBytes(pos_ptr, BitConverter.GetBytes(curr_pos.x), 4);
+                mem.WriteBytes(pos_ptr + 0x8, BitConverter.GetBytes(curr_pos.y), 4);
+                //Looks bad when the camera is adjusting
+                //mem.WriteBytes(cam_ptr, BitConverter.GetBytes(curr_pos.x), 4);
+                //mem.WriteBytes(cam_ptr + 0x8, BitConverter.GetBytes(curr_pos.y), 4);
+                ResetAnim();
+
+                //Might end on its own when everything returns 0, but this won't hurt
+                if (game == null || game.HasExited)
+                {
+                    tmr_tele.Enabled = false;
+                    block_tele = false;
+                    return;
+                }
+
+                //Previously used in do-while async callback
+                if (dist > TELE_LIMIT && game_active) return;
+                ResetAnim();
+                mem.WriteBytes(pos_ptr, BitConverter.GetBytes(tele_trg.x), 4);
+                mem.WriteBytes(pos_ptr + 0x8, BitConverter.GetBytes(tele_trg.y), 4);
+                mem.WriteBytes(pos_ptr + 0x4, BitConverter.GetBytes(tele_trg.z), 4);
+                //Camera is too slow with long distance teleports, this has little to no effect
+                mem.WriteBytes(cam_ptr, BitConverter.GetBytes(tele_trg.x), 4);
+                mem.WriteBytes(cam_ptr + 0x8, BitConverter.GetBytes(tele_trg.y), 4);
+                mem.WriteBytes(cam_ptr + 0x4, BitConverter.GetBytes(tele_trg.z), 4);
+                tmr_tele.Enabled = false;
+                block_tele = false;
+            }
+            catch
+            {
+                tmr_tele.Enabled = false;
+                block_tele = false;
+            }
         }
     }
 }

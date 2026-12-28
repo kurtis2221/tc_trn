@@ -124,7 +124,7 @@ namespace tc_trn
             gkh.KeyUp += gkh_KeyUp;
             //Set window controls
             tmr_interv = (int)nm_interv.Value;
-            fly_speed = (int)nm_flyspeed.Value;
+            fly_speed = (float)nm_flyspeed.Value;
             tmr_tele.Interval = (int)nm_tele_interval.Value;
             //Start helper thread
             thd = new Thread(HelperThread);
@@ -351,15 +351,23 @@ namespace tc_trn
 
         private void Cheat_FlySpeedAdd()
         {
-            if (fly_speed >= 20) return;
-            fly_speed++;
+            if (fly_speed >= 2.0f)
+            {
+                fly_speed = 2.0f;
+                return;
+            }
+            fly_speed += 0.1f;
             ChangeFlySpeed(fly_speed);
         }
 
         private void Cheat_FlySpeedSub()
         {
-            if (fly_speed <= 1) return;
-            fly_speed--;
+            if (fly_speed <= 0.1f)
+            {
+                fly_speed = 0.1f;
+                return;
+            }
+            fly_speed -= 0.1f;
             ChangeFlySpeed(fly_speed);
         }
 
@@ -564,7 +572,7 @@ namespace tc_trn
         private void nm_flyspeed_ValueChanged(object sender, EventArgs e)
         {
             if (block_events) return;
-            fly_speed = (int)nm_flyspeed.Value;
+            fly_speed = (float)nm_flyspeed.Value;
         }
 
         private void lb_tele_SelectedIndexChanged(object sender, EventArgs e)

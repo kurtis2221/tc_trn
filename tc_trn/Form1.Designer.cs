@@ -133,9 +133,15 @@
             // 
             // nm_flyspeed
             // 
+            this.nm_flyspeed.DecimalPlaces = 1;
+            this.nm_flyspeed.Increment = new decimal(new int[] {
+            1,
+            0,
+            0,
+            65536});
             this.nm_flyspeed.Location = new System.Drawing.Point(544, 41);
             this.nm_flyspeed.Maximum = new decimal(new int[] {
-            20,
+            2,
             0,
             0,
             0});
@@ -143,7 +149,7 @@
             1,
             0,
             0,
-            0});
+            65536});
             this.nm_flyspeed.Name = "nm_flyspeed";
             this.nm_flyspeed.Size = new System.Drawing.Size(74, 26);
             this.nm_flyspeed.TabIndex = 1;
@@ -151,7 +157,7 @@
             1,
             0,
             0,
-            0});
+            65536});
             this.nm_flyspeed.ValueChanged += new System.EventHandler(this.nm_flyspeed_ValueChanged);
             // 
             // label3
